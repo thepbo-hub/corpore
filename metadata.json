@@ -1,0 +1,6 @@
+{
+  "name": "Corpore Depilação e Estética",
+  "description": "Biosite oficial da Corpore Depilação e Estética na Tijuca, Rio de Janeiro. Agendamento via WhatsApp, serviços, horário em tempo real e localização.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
