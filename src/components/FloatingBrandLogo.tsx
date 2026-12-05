@@ -13,6 +13,8 @@ interface JourneyMetrics {
   targetX: number;
   targetStartY: number;
   targetEndY: number;
+  targetViewportX: number;
+  targetViewportY: number;
   targetScale: number;
   pinStart: number;
   pinEnd: number;
@@ -37,6 +39,8 @@ export const FloatingBrandLogo: React.FC = () => {
   const mouseTiltRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
   const metricsRef = useRef<JourneyMetrics | null>(null);
+  const posModeRef = useRef<'abs' | 'fixed'>('abs');
+  const shadowOpacityRef = useRef<string>('0.35');
 
   const measureGeometry = (): JourneyMetrics | null => {
     const outer = outerScrollRef.current;
@@ -68,16 +72,20 @@ export const FloatingBrandLogo: React.FC = () => {
     const pinEnd = st ? st.end : pinStart;
     const pinDist = Math.max(0, pinEnd - pinStart);
 
-    const targetOffsetYInPin = targetRect.top - pinRect.top + targetRect.height / 2;
-    const targetCenterX = targetRect.left - rootRect.left + targetRect.width / 2;
     const targetScale = Math.max(
       0.16,
       Math.min(targetRect.width / heroW, targetRect.height / heroH),
     );
 
-    const targetX = targetCenterX - heroW / 2;
-    const targetStartY = pinStart + targetOffsetYInPin - heroH / 2;
-    const targetEndY = pinEnd + targetOffsetYInPin - heroH / 2;
+    const targetOffsetYInPin = targetRect.top - pinRect.top + targetRect.height / 2;
+    const targetOffsetXInPin = targetRect.left - pinRect.left + targetRect.width / 2;
+    const targetCenterDocX = targetRect.left - rootRect.left + targetRect.width / 2;
+
+    const targetX = targetCenterDocX - heroW / 2;
+    const targetViewportX = targetOffsetXInPin - heroW / 2;
+    const targetViewportY = targetOffsetYInPin - heroH / 2;
+    const targetStartY = pinStart + targetViewportY;
+    const targetEndY = pinEnd + targetViewportY;
 
     outer.style.width = `${heroW}px`;
     outer.style.height = `${heroH}px`;
@@ -90,6 +98,8 @@ export const FloatingBrandLogo: React.FC = () => {
       targetX,
       targetStartY,
       targetEndY,
+      targetViewportX,
+      targetViewportY,
       targetScale,
       pinStart,
       pinEnd,
@@ -105,32 +115,51 @@ export const FloatingBrandLogo: React.FC = () => {
     const m = metricsRef.current;
     if (!outer || !m) return;
 
-    const clampedScroll = Math.max(0, Math.min(m.pinEnd, scrollY));
+    const isInPinWindow = m.pinDist > 0 && scrollY >= m.pinStart && scrollY <= m.pinEnd;
 
-    let x = m.heroX;
-    let y = m.heroY;
-    let scale = 1;
-    let progressPhase1 = 0;
+    if (isInPinWindow) {
+      if (posModeRef.current !== 'fixed') {
+        posModeRef.current = 'fixed';
+        outer.style.position = 'fixed';
+      }
+      outer.style.transform = `translate3d(${m.targetViewportX.toFixed(2)}px, ${m.targetViewportY.toFixed(2)}px, 0) scale(${m.targetScale.toFixed(4)})`;
 
-    if (clampedScroll <= m.pinStart) {
-      const t = m.pinStart > 0 ? Math.max(0, Math.min(1, clampedScroll / m.pinStart)) : 1;
-      const e = easeInOutQuad(t);
-      progressPhase1 = e;
-      x = lerp(m.heroX, m.targetX, e);
-      y = lerp(m.heroY, m.targetStartY, e);
-      scale = lerp(1, m.targetScale, e);
-    } else {
-      progressPhase1 = 1;
-      const p2 = m.pinDist > 0 ? Math.max(0, Math.min(1, (clampedScroll - m.pinStart) / m.pinDist)) : 1;
-      x = m.targetX;
-      y = lerp(m.targetStartY, m.targetEndY, p2);
-      scale = m.targetScale;
+      if (shadowRef.current && shadowOpacityRef.current !== '0.80') {
+        shadowOpacityRef.current = '0.80';
+        shadowRef.current.style.opacity = '0.80';
+      }
+      return;
     }
 
-    outer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    if (posModeRef.current !== 'abs') {
+      posModeRef.current = 'abs';
+      outer.style.position = 'absolute';
+    }
 
-    if (shadowRef.current) {
-      shadowRef.current.style.opacity = (0.35 + progressPhase1 * 0.45).toFixed(2);
+    if (scrollY < m.pinStart) {
+      const clampedScroll = Math.max(0, scrollY);
+      const t = m.pinStart > 0 ? Math.max(0, Math.min(1, clampedScroll / m.pinStart)) : 1;
+      const e = easeInOutQuad(t);
+      const x = lerp(m.heroX, m.targetX, e);
+      const y = lerp(m.heroY, m.targetStartY, e);
+      const scale = lerp(1, m.targetScale, e);
+
+      outer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+      if (shadowRef.current) {
+        const nextOpacity = (0.35 + e * 0.45).toFixed(2);
+        if (shadowOpacityRef.current !== nextOpacity) {
+          shadowOpacityRef.current = nextOpacity;
+          shadowRef.current.style.opacity = nextOpacity;
+        }
+      }
+    } else {
+      outer.style.transform = `translate3d(${m.targetX.toFixed(2)}px, ${m.targetEndY.toFixed(2)}px, 0) scale(${m.targetScale.toFixed(4)})`;
+
+      if (shadowRef.current && shadowOpacityRef.current !== '0.80') {
+        shadowOpacityRef.current = '0.80';
+        shadowRef.current.style.opacity = '0.80';
+      }
     }
   };
 
@@ -169,8 +198,8 @@ export const FloatingBrandLogo: React.FC = () => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         entrance,
-        { opacity: 0, y: 18, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: 'power3.out', delay: 0.06 },
+        { opacity: 0, y: 14, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out', delay: 0.04 },
       );
 
       ScrollTrigger.create({
@@ -193,44 +222,41 @@ export const FloatingBrandLogo: React.FC = () => {
       });
     });
 
-    // Observa redimensionamentos nas âncoras e atualiza ScrollTrigger sem duplicar instâncias
+    // Atualiza o ScrollTrigger apenas quando a largura da tela muda, evitando saltos causados pela barra de endereço mobile
+    let lastWidth = window.innerWidth;
     let resizeRaf = 0;
-    const triggerRefresh = () => {
+    const handleResize = () => {
+      const nextWidth = window.innerWidth;
+      if (nextWidth === lastWidth) return;
+      lastWidth = nextWidth;
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         ScrollTrigger.refresh();
       });
     };
 
-    const observer = new ResizeObserver(triggerRefresh);
-    const heroSlot = document.getElementById('hero-logo-slot');
-    const servicesTarget = document.getElementById('services-logo-target');
-    if (heroSlot) observer.observe(heroSlot);
-    if (servicesTarget) observer.observe(servicesTarget);
-
+    window.addEventListener('resize', handleResize, { passive: true });
     ScrollTrigger.refresh();
 
     return () => {
       cancelAnimationFrame(resizeRaf);
-      observer.disconnect();
+      window.removeEventListener('resize', handleResize);
       ctx.revert();
     };
   }, []);
 
-  // Camada secundária independente: inclinação 3D suave ao movimento do mouse (desktop/tablet) ou flutuação ambiental (mobile)
+  // Camada secundária independente: inclinação 3D suave ao movimento do mouse em dispositivos com ponteiro fino
   useEffect(() => {
     const tiltEl = mouseTiltRef.current;
     if (!tiltEl) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (prefersReducedMotion || !isFinePointer) return;
 
     const mm = gsap.matchMedia();
 
     const setupPointerParallax = (maxTiltY: number, maxTiltX: number, maxShift: number, floatZ: number) => {
-      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-      if (!isFinePointer) return;
-
       let rafId = 0;
       let targetRX = 0;
       let targetRY = 0;
@@ -322,23 +348,6 @@ export const FloatingBrandLogo: React.FC = () => {
       setupPointerParallax(10, 7, 8, 14),
     );
 
-    // Dispositivos sem ponteiro fino / mobile (< 768px): flutuação ambiental suave sem depender de cursor
-    mm.add('(max-width: 767px), (pointer: coarse)', () => {
-      const floatTween = gsap.to(tiltEl, {
-        y: -5,
-        rotationZ: 0.6,
-        duration: 3.4,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-      });
-
-      return () => {
-        floatTween.kill();
-        gsap.set(tiltEl, { y: 0, rotationZ: 0 });
-      };
-    });
-
     return () => {
       mm.revert();
     };
@@ -361,14 +370,14 @@ export const FloatingBrandLogo: React.FC = () => {
           ref={mouseTiltRef}
           className="preserve-3d relative flex h-full w-full items-center justify-center will-change-transform"
         >
-          {/* Sombra difusa sutil reforçando profundidade espacial */}
+          {/* Sombra difusa sutil via gradiente radial suave (sem blur pesado) */}
           <div
             ref={shadowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[14%] bottom-[8%] h-10 rounded-full opacity-35 blur-2xl transition-opacity duration-300"
+            className="pointer-events-none absolute inset-x-[12%] bottom-[6%] h-12 rounded-full opacity-35 transition-opacity duration-300"
             style={{
               background:
-                'radial-gradient(ellipse, oklch(40% 0.065 32 / 0.38) 0%, transparent 72%)',
+                'radial-gradient(ellipse, oklch(40% 0.065 32 / 0.28) 0%, oklch(40% 0.065 32 / 0.1) 42%, transparent 72%)',
             }}
           />
 
@@ -390,14 +399,15 @@ export const FloatingBrandLogo: React.FC = () => {
               onLoad={() => {
                 setLogoLoaded(true);
                 requestAnimationFrame(() => {
-                  ScrollTrigger.refresh();
+                  const m = measureGeometry();
+                  if (m) applyScrollPose(window.scrollY);
                 });
               }}
               onError={() => {
                 setLogoError(true);
                 setLogoLoaded(true);
               }}
-              className={`relative z-10 h-full w-full object-contain drop-shadow-[0_18px_40px_rgba(92,54,44,0.16)] transition-opacity duration-500 select-none ${
+              className={`relative z-10 h-full w-full object-contain transition-opacity duration-500 select-none md:drop-shadow-[0_18px_40px_rgba(92,54,44,0.16)] ${
                 logoLoaded ? 'opacity-100' : 'opacity-0 absolute'
               }`}
             />

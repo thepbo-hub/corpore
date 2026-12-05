@@ -77,19 +77,29 @@
   );
 }
 
-/* Satin petal / glass card */
+/* Satin petal / glass card — leve no mobile e com backdrop-filter no desktop */
 .surface-satin {
   background: linear-gradient(
     145deg,
-    oklch(99.5% 0.008 55 / 0.82),
-    oklch(96.5% 0.022 42 / 0.68)
+    oklch(99.5% 0.008 55 / 0.92),
+    oklch(96.5% 0.022 42 / 0.86)
   );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid oklch(83.5% 0.048 35 / 0.45);
   box-shadow:
-    0 18px 48px -24px oklch(38% 0.06 32 / 0.22),
+    0 14px 36px -22px oklch(38% 0.06 32 / 0.2),
     inset 0 1px 0 oklch(100% 0 0 / 0.85);
+}
+
+@media (min-width: 768px) {
+  .surface-satin {
+    background: linear-gradient(
+      145deg,
+      oklch(99.5% 0.008 55 / 0.82),
+      oklch(96.5% 0.022 42 / 0.68)
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 }
 
 /* Rosé translucent skeleton shimmer */

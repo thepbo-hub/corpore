@@ -216,10 +216,10 @@ export const StageLocation: React.FC<StageLocationProps> = ({
       <div
         ref={parallaxOrbRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 right-[-8%] h-[420px] w-[420px] rounded-full opacity-45 blur-3xl will-change-transform"
+        className="pointer-events-none absolute top-10 right-[-8%] h-[420px] w-[420px] rounded-full opacity-45 will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, oklch(94% 0.055 75 / 0.72) 0%, oklch(85% 0.075 35 / 0.35) 50%, transparent 74%)',
+            'radial-gradient(circle, oklch(94% 0.055 75 / 0.65) 0%, oklch(85% 0.075 35 / 0.3) 48%, transparent 72%)',
         }}
       />
 

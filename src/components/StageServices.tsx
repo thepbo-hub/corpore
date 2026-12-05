@@ -62,11 +62,17 @@ const CylinderFaceContent: React.FC<CylinderFaceContentProps> = ({
           <div className="relative flex h-full w-full flex-col justify-between overflow-hidden p-4 md:p-5">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-white/45 blur-2xl md:h-44 md:w-44"
+              className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full md:h-44 md:w-44"
+              style={{
+                background: 'radial-gradient(circle, rgba(255,255,255,0.48) 0%, transparent 72%)',
+              }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#eb8062]/18 blur-2xl md:h-44 md:w-44"
+              className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full md:h-44 md:w-44"
+              style={{
+                background: 'radial-gradient(circle, rgba(235,128,98,0.22) 0%, transparent 72%)',
+              }}
             />
 
             <div className="relative z-10 flex items-baseline justify-between">
@@ -80,9 +86,9 @@ const CylinderFaceContent: React.FC<CylinderFaceContentProps> = ({
 
             <div
               aria-hidden="true"
-              className="relative z-10 mx-auto my-auto flex h-20 w-20 items-center justify-center rounded-full border border-white/75 bg-white/30 backdrop-blur-sm md:h-28 md:w-28"
+              className="relative z-10 mx-auto my-auto flex h-18 w-18 items-center justify-center rounded-full border border-white/75 bg-white/35 md:h-28 md:w-28 md:bg-white/30 md:backdrop-blur-sm"
             >
-              <div className="h-11 w-11 rounded-full border border-[#eb8062]/30 bg-white/40 md:h-16 md:w-16" />
+              <div className="h-10 w-10 rounded-full border border-[#eb8062]/30 bg-white/45 md:h-16 md:w-16" />
             </div>
 
             <div className="relative z-10">
@@ -163,11 +169,9 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
           const norm = Math.min(1, absDeg / 145);
           const opacity = Math.max(0.18, 1 - Math.pow(norm, 1.35) * 0.82);
           const scale = Math.max(0.84, 1 - norm * 0.16);
-          const blurPx = absDeg > 68 ? Math.min(2.2, ((absDeg - 68) / 112) * 2.2) : 0;
 
           faceEl.style.transform = `rotateY(${baseAngle}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
           faceEl.style.opacity = opacity.toFixed(3);
-          faceEl.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
           faceEl.style.zIndex = String(Math.round(100 - absDeg * 0.4));
         });
 
@@ -228,8 +232,8 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
       setupCylinderForBreakpoint(248, 62, 340, 0.9),
     );
 
-    // Mobile (< 768px): Cylinder Carousel 3D real controlado por ScrollTrigger + toque horizontal
-    mm.add('(max-width: 767px)', () => setupCylinderForBreakpoint(214, 42, 260, 0.75));
+    // Mobile (< 768px): Cylinder Carousel 3D real controlado por ScrollTrigger + toque horizontal (scrub ágil)
+    mm.add('(max-width: 767px)', () => setupCylinderForBreakpoint(196, 36, 220, 0.25));
 
     document.fonts?.ready.then(() => {
       ScrollTrigger.refresh();
@@ -348,7 +352,7 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
       <div
         id="services-pin-stage"
         ref={pinStageRef}
-        className="flex min-h-[100svh] flex-col justify-between overflow-hidden py-5 sm:py-7"
+        className="flex min-h-[100svh] flex-col justify-between overflow-hidden py-3.5 sm:py-7"
       >
         <div className="mx-auto w-full max-w-[1180px] px-5 lg:px-8">
           <div className="flex items-end justify-between gap-4 sm:gap-8">
@@ -412,15 +416,15 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="perspective-stage-tablet lg:perspective-stage relative mx-auto my-2 flex h-[270px] w-full max-w-[1180px] items-center justify-center sm:my-3 sm:h-[340px] lg:my-4 lg:h-[385px]"
+          className="perspective-stage-tablet lg:perspective-stage relative mx-auto my-1 flex h-[240px] w-full max-w-[1180px] items-center justify-center sm:my-3 sm:h-[340px] lg:my-4 lg:h-[385px]"
         >
-          {/* Sombra elíptica no chão para ancoragem tridimensional */}
+          {/* Sombra elíptica no chão via gradiente radial puro */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1 h-8 w-[240px] rounded-full opacity-35 blur-2xl sm:h-10 sm:w-[340px] lg:w-[440px]"
+            className="pointer-events-none absolute bottom-1 h-8 w-[220px] rounded-full opacity-30 sm:h-10 sm:w-[340px] lg:w-[440px]"
             style={{
               background:
-                'radial-gradient(ellipse, oklch(42% 0.06 32 / 0.55) 0%, transparent 72%)',
+                'radial-gradient(ellipse, oklch(42% 0.06 32 / 0.45) 0%, oklch(42% 0.06 32 / 0.14) 45%, transparent 72%)',
             }}
           />
 
@@ -430,7 +434,7 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
           >
             <div
               ref={drumRef}
-              className="preserve-3d relative flex h-[250px] w-[205px] items-center justify-center will-change-transform md:h-[305px] md:w-[242px] lg:h-[345px] lg:w-[288px]"
+              className="preserve-3d relative flex h-[224px] w-[196px] items-center justify-center will-change-transform md:h-[305px] md:w-[242px] lg:h-[345px] lg:w-[288px]"
             >
               {OFFICIAL_SERVICES.map((service, idx) => (
                 <div
@@ -445,7 +449,6 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
                   <CylinderFaceContent
                     service={service}
                     isFront={activeIndex === idx}
-                    onImageLoaded={() => ScrollTrigger.refresh()}
                   />
                 </div>
               ))}
@@ -455,7 +458,7 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
 
         {/* Título, descrição e seletor discreto acompanhando a face frontal sem sobreposição */}
         <div className="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 text-center sm:px-6">
-          <div key={activeService.id} className="animate-blur-swap min-h-[72px] sm:min-h-[76px]">
+          <div key={activeService.id} className="animate-blur-swap min-h-[60px] sm:min-h-[76px]">
             <h3 className="font-display text-2xl font-semibold tracking-tight text-[#2e1e1a] sm:text-3xl lg:text-4xl">
               {activeService.name}
             </h3>
@@ -466,7 +469,7 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:mt-4 sm:gap-5">
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:mt-4 sm:gap-5 sm:gap-y-2">
             {OFFICIAL_SERVICES.map((service, idx) => (
               <button
                 key={service.id}
@@ -487,7 +490,7 @@ export const StageServices: React.FC<StageServicesProps> = ({ onScrollToY }) => 
           <div
             id="services-logo-target"
             aria-hidden="true"
-            className="pointer-events-none mt-3 h-[54px] w-[142px] shrink-0 sm:mt-4 sm:h-[66px] sm:w-[180px] lg:h-[78px] lg:w-[220px]"
+            className="pointer-events-none mt-2 h-[48px] w-[132px] shrink-0 sm:mt-4 sm:h-[66px] sm:w-[180px] lg:h-[78px] lg:w-[220px]"
           />
         </div>
       </div>

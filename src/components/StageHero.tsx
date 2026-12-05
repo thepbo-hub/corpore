@@ -27,91 +27,98 @@ export const StageHero: React.FC<StageHeroProps> = ({ onExploreServices }) => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !heroRef.current) return;
 
+    const mm = gsap.matchMedia();
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       if (haloRef.current) {
         tl.fromTo(
           haloRef.current,
-          { opacity: 0, scale: 0.72 },
-          { opacity: 0.95, scale: 1, duration: 1.35 },
+          { opacity: 0, scale: 0.8 },
+          { opacity: 0.95, scale: 1, duration: 1.15 },
           0,
         );
       }
       if (statusRef.current) {
         tl.fromTo(
           statusRef.current,
-          { opacity: 0, y: 14, filter: 'blur(4px)' },
-          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8 },
-          0.24,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          0.2,
         );
       }
       if (headlineCopyRef.current) {
         tl.fromTo(
           headlineCopyRef.current,
-          { opacity: 0, y: 14, clipPath: 'inset(0 0 35% 0)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.85 },
-          0.36,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          0.3,
         );
       }
       if (ctaRef.current) {
         tl.fromTo(
           ctaRef.current,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.7 },
-          0.46,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.65 },
+          0.4,
         );
       }
 
-      if (heroInnerRef.current) {
-        if (haloRef.current) {
-          gsap.to(haloRef.current, {
-            y: -18,
-            scale: 1.14,
-            opacity: 0.55,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.8,
-            },
-          });
+      mm.add('(min-width: 768px)', () => {
+        if (heroInnerRef.current) {
+          if (haloRef.current) {
+            gsap.to(haloRef.current, {
+              y: -18,
+              scale: 1.12,
+              opacity: 0.55,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: heroRef.current,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.8,
+              },
+            });
+          }
+          if (headlineCopyRef.current) {
+            gsap.to(headlineCopyRef.current, {
+              y: -14,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: heroRef.current,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.8,
+              },
+            });
+          }
         }
-        if (headlineCopyRef.current) {
-          gsap.to(headlineCopyRef.current, {
-            y: -14,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.8,
-            },
-          });
-        }
-      }
 
-      if (ribbonStageRef.current) {
-        gsap.fromTo(
-          ribbonStageRef.current,
-          { scale: 0.985, opacity: 0.9 },
-          {
-            scale: 1,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: ribbonStageRef.current,
-              start: 'top 92%',
-              end: 'top 35%',
-              scrub: 0.7,
+        if (ribbonStageRef.current) {
+          gsap.fromTo(
+            ribbonStageRef.current,
+            { scale: 0.985, opacity: 0.9 },
+            {
+              scale: 1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: ribbonStageRef.current,
+                start: 'top 92%',
+                end: 'top 35%',
+                scrub: 0.7,
+              },
             },
-          },
-        );
-      }
+          );
+        }
+      });
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
 
   const renderMarqueeSequence = (prefix: string) => (
@@ -198,14 +205,14 @@ export const StageHero: React.FC<StageHeroProps> = ({ onExploreServices }) => {
         className="mx-auto flex w-full max-w-[1380px] flex-col items-center px-2 pt-1 pb-8 text-center sm:px-6 sm:pt-2 sm:pb-10"
       >
         <div className="relative flex w-full items-center justify-center">
-          {/* Halo luminoso amplo atrás da área inicial da logo */}
+          {/* Halo luminoso amplo atrás da área inicial da logo (gradiente puro sem blur-3xl) */}
           <div
             ref={haloRef}
             aria-hidden="true"
-            className="pointer-events-none absolute h-80 w-[98vw] max-w-[1120px] rounded-full opacity-95 blur-3xl will-change-transform sm:h-[440px] lg:h-[520px]"
+            className="pointer-events-none absolute h-80 w-[98vw] max-w-[1120px] rounded-full opacity-95 sm:h-[440px] lg:h-[520px]"
             style={{
               background:
-                'radial-gradient(ellipse, oklch(96.5% 0.055 78 / 0.95) 0%, oklch(84% 0.085 38 / 0.5) 52%, transparent 76%)',
+                'radial-gradient(ellipse, oklch(96.5% 0.055 78 / 0.88) 0%, oklch(86% 0.075 40 / 0.42) 44%, transparent 72%)',
             }}
           />
 
@@ -255,7 +262,7 @@ export const StageHero: React.FC<StageHeroProps> = ({ onExploreServices }) => {
           <button
             type="button"
             onClick={onExploreServices}
-            className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-[#d6aa9b]/70 bg-white/65 px-5 py-2.5 text-sm font-medium text-[#3b2620] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#eb8062] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#eb8062]"
+            className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-[#d6aa9b]/70 bg-white/88 px-5 py-2.5 text-sm font-medium text-[#3b2620] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#eb8062] hover:bg-white/95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#eb8062] md:bg-white/65 md:backdrop-blur-md"
           >
             <span>Conhecer serviços</span>
             <ArrowDown

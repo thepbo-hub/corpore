@@ -39,24 +39,28 @@ export default function App() {
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
 
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
+    let lenis: Lenis | null = null;
+    let tick: ((time: number) => void) | null = null;
 
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    if (!prefersReducedMotion && isFinePointer) {
+      lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+      lenisRef.current = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
 
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+      tick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -67,22 +71,33 @@ export default function App() {
       const destination = document.querySelector(hash);
       if (destination) {
         event.preventDefault();
-        lenis.scrollTo(destination as HTMLElement, { offset: -12 });
+        if (lenis) {
+          lenis.scrollTo(destination as HTMLElement, { offset: -12 });
+        } else {
+          destination.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
       }
     };
 
     document.addEventListener('click', handleAnchorClick);
 
-    const handleResize = () => {
+    const handleLoadRefresh = () => {
       ScrollTrigger.refresh();
     };
-    window.addEventListener('load', handleResize);
+    window.addEventListener('load', handleLoadRefresh);
 
     return () => {
       document.removeEventListener('click', handleAnchorClick);
-      window.removeEventListener('load', handleResize);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      window.removeEventListener('load', handleLoadRefresh);
+      if (tick) {
+        gsap.ticker.remove(tick);
+      }
+      if (lenis) {
+        lenis.destroy();
+      }
       lenisRef.current = null;
     };
   }, []);
